@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile Profile?
+  goals   Goal[]
+  meals   Meal[]
+}
+
+model Profile {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String   @unique
+  locale    String   @default("en")
+  units     String   @default("metric")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Goal {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  kcal      Int
+  protein   Int
+  carbs     Int
+  fat       Int
+  effectiveFrom DateTime @default(now())
+  createdAt DateTime     @default(now())
+}
+
+model Meal {
+  id        String     @id @default(cuid())
+  user      User       @relation(fields: [userId], references: [id])
+  userId    String
+  takenAt   DateTime
+  photoUrl  String?
+  confidence Float      @default(0.7)
+  totalsKcal Int
+  totalsProtein Float
+  totalsCarbs  Float
+  totalsFat    Float
+  createdAt DateTime @default(now())
+  items     MealItem[]
+}
+
+model MealItem {
+  id        String  @id @default(cuid())
+  meal      Meal    @relation(fields: [mealId], references: [id])
+  mealId    String
+  name      String
+  brand     String?
+  ean       String?
+  grams     Int
+  per100Kcal Int
+  per100Protein Float
+  per100Carbs  Float
+  per100Fat    Float
+  source    String
+}
+
+model DailyTotal {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  date      DateTime
+  kcal      Int
+  protein   Float
+  carbs     Float
+  fat       Float
+  createdAt DateTime @default(now())
+
+  @@unique([userId, date])
+}
+
+model HealthMetric {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  type      String
+  value     Float
+  unit      String
+  source    String
+  timestamp DateTime
+  createdAt DateTime @default(now())
+}
+

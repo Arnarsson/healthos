@@ -1,0 +1,30 @@
+{
+  "name": "Food Photo to Macros (Starter)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-1",
+      "name": "Cron",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:4000/api/food/suggest",
+        "options": {}
+      },
+      "id": "http-1",
+      "name": "Suggest (API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Cron": {
+      "main": [ [ { "node": "Suggest (API)", "type": "main", "index": 0 } ] ]
+    }
+  }
+}
+
