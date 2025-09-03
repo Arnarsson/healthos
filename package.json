@@ -1,0 +1,17 @@
+{
+  "name": "aegis-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "api": "npm --workspace apps/api run dev",
+    "mobile": "npm --workspace apps/mobile run start",
+    "db:reset": "npm --workspace apps/api run db:reset",
+    "lint": "echo 'lint not configured'",
+    "typecheck": "npm -ws run typecheck || true"
+  }
+}
+

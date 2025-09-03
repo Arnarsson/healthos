@@ -1,0 +1,14 @@
+node_modules
+.DS_Store
+dist
+build
+.expo
+*.log
+uploads
+apps/api/uploads
+apps/api/.env
+apps/mobile/.env
+coverage
+*.sqlite
+package-lock.json
+

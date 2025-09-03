@@ -1,0 +1,116 @@
+openapi: 3.0.3
+info:
+  title: Aegis API
+  version: 0.1.0
+servers:
+  - url: http://localhost:4000
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200': { description: OK }
+  /api/food/suggest:
+    post:
+      summary: Suggest macros from a food photo
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+      responses:
+        '200': { description: Suggestion returned }
+  /api/meals:
+    post:
+      summary: Save a meal (confirmed)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MealPayload'
+      responses:
+        '200': { description: Saved }
+  /api/daily-totals:
+    get:
+      summary: Get daily totals and goals
+      parameters:
+        - in: query
+          name: date
+          schema: { type: string, example: '2025-01-01' }
+      responses:
+        '200': { description: Totals }
+  /api/goals:
+    post:
+      summary: Set macro goals
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoalsPayload'
+      responses:
+        '200': { description: OK }
+  /api/metrics:
+    post:
+      summary: Ingest health metrics
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/MetricItem'
+      responses:
+        '200': { description: Inserted }
+components:
+  schemas:
+    Macros:
+      type: object
+      properties:
+        kcal: { type: number }
+        protein: { type: number }
+        carbs: { type: number }
+        fat: { type: number }
+    FoodItem:
+      type: object
+      properties:
+        name: { type: string }
+        brand: { type: string }
+        ean: { type: string }
+        grams: { type: number }
+        per100g: { $ref: '#/components/schemas/Macros' }
+        source: { type: string }
+    MealPayload:
+      type: object
+      required: [takenAt, items]
+      properties:
+        takenAt: { type: string, format: date-time }
+        photoUrl: { type: string }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/FoodItem' }
+        confidence: { type: number }
+    GoalsPayload:
+      type: object
+      required: [kcal, protein, carbs, fat]
+      properties:
+        kcal: { type: integer }
+        protein: { type: integer }
+        carbs: { type: integer }
+        fat: { type: integer }
+    MetricItem:
+      type: object
+      required: [type, value, unit, timestamp]
+      properties:
+        type: { type: string }
+        value: { type: number }
+        unit: { type: string }
+        source: { type: string }
+        timestamp: { type: string, format: date-time }
+
